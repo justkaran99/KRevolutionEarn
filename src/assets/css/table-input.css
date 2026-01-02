@@ -1,0 +1,253 @@
+.comSearchItem {
+    position: fixed;
+    width: 300px;
+    right: 0;
+    top: 60px;
+    height: 100%;
+    background: #fff;
+    padding: 30px 20px 20px 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    z-index: 999;
+    border-left: 1px solid #e2e8ee;
+    text-align: left;
+    transform: translateX(100%);
+    transition: all .3s ease-in-out;
+    z-index: 9999;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+
+    .comSearchItem .row {
+        display: block;
+        margin: 0;
+    }
+
+    .comSearchItem [class*="col-"] {
+        width: 100%;
+        padding: 0;
+    }
+
+
+    .comSearchItem.show {
+        transform: translateX(0px);
+    }
+
+    .comSearchItem label {
+        margin-bottom: 10px;
+    }
+
+    .comSearchItem input, .comSearchItem select {
+        padding: 10px 12px;
+        border-radius: 0 !important;
+    }
+
+        .comSearchItem input, .comSearchItem select, .comSearchItem a, .comSearchItem input[type="text"] {
+            width: 100% !important;
+            margin-bottom: 15px;
+            border-radius: 0 !important;
+            /* padding-left: 40px !important; */
+            position: relative;
+        }
+
+            .comSearchItem button.ms-choice.btn_class {
+                padding-left: 0 !important;
+            }
+
+            .comSearchItem input.btn {
+                padding-left: 10px !important;
+            }
+
+            .comSearchItem input[id="FromDate"],
+            .comSearchItem input[id="ToDate"],
+            .comSearchItem input[id="FromSellerDate"],
+            .comSearchItem input[id="ToSellerDate"],
+            .comSearchItem input[id="FromBuyerDate"],
+            .comSearchItem input[id="ToBuyerDate"],
+            .comSearchItem input[id="fromDate"],
+            .comSearchItem input[id="toDate"],
+            .comSearchItem input[id="fromdate"],
+            .comSearchItem input[id="todate"],
+            .comSearchItem input[id="frominvoiceDate"],
+            .comSearchItem input[id="fromReadyforDispatch"],
+            .comSearchItem input[id="toReadyforDispatch"],
+            .comSearchItem input[id="toinvoiceDate"] {
+                background-image: url('../Images/date.png');
+                background-size: 18px 18px;
+                background-position: 8px 10px;
+                background-repeat: no-repeat;
+            }
+
+            .comSearchItem input[id="kycstatus"] {
+                background-image: url('../Images/kyc-icon.png');
+                background-size: 20px 20px;
+                background-position: 8px 10px;
+                background-repeat: no-repeat;
+            }
+
+            .comSearchItem input[id="ToSellerTradeVol"],
+            .comSearchItem input[id="FromSellerTradeVol"],
+            .comSearchItem input[id="SearchValue"],
+            .comSearchItem input[id="txtsearchItem1"],
+            .comSearchItem input[id="SearchField"],
+            .comSearchItem input[id="CountryValue"],
+            .comSearchItem input[id="txtsearchItem2"],
+            .comSearchItem input[id="Docketno"],
+            .comSearchItem input[id="Invoiceno"],
+            .comSearchItem input[id="SearchByValue"],
+            .comSearchItem input[id="TransactionId"],
+            .comSearchItem input[id="Level"],
+            .comSearchItem input[id="txtsearchItem"] {
+                background-image: url('../Images/enter.png');
+                background-size: 18px 18px;
+                background-position: 8px 10px;
+                background-repeat: no-repeat;
+            }
+
+    .comSearchItem select {
+        background-image: url('../Images/dropdown.png');
+        background-size: 16px 16px;
+        background-position: 8px 12px;
+        background-repeat: no-repeat;
+    }
+
+        .comSearchItem select[id="kycstatus"] {
+            background-image: url('../Images/kyc-icon.png');
+            background-size: 18px 18px;
+            background-position: 8px 10px;
+            background-repeat: no-repeat;
+        }
+
+    .comSearchItem input[type="submit"] {
+        /* background-image: url('../Images/search.png'); */
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+        padding-left: 10px !important;
+        height: auto !important;
+    }
+
+    .comSearchItem .btn-warning, .comSearchItem #btnReset {
+        /* background-image: url('../Images/reset.png'); */
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+        padding-left: 10px !important;
+        height: auto !important;
+    }
+
+    .comSearchItem input[name="excel2"],
+    .comSearchItem input[name="GenerateExcel"],
+    .comSearchItem input[id="btn2"],
+    .comSearchItem input[id="btnexel"] {
+        background-image: url('../Images/excel.png') !important;
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+        padding-left: 10px !important;
+    }
+
+    .comSearchItem input[id="Minvalue"],
+    .comSearchItem input[id="Maxvalue"],
+    .comSearchItem input[id="minvalue"],
+    .comSearchItem input[id="maxvalue"],
+    .comSearchItem input[id="minamount"],
+    .comSearchItem input[id="maxamount"] {
+        background-image: url('../Images/value.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="Transationid"] {
+        background-image: url('../Images/enter.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="UserName"],
+    .comSearchItem input[id="Username"] {
+        background-image: url('../Images/user.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="Mobile"] {
+        background-image: url('../Images/phone.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="EmailID"],
+    .comSearchItem input[id="emailI"] {
+        background-image: url('../Images/email.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="ORDERID"],
+    .comSearchItem input[id="Orderid"],
+    .comSearchItem input[id="orderId"] {
+        background-image: url('../Images/order.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[id="INVOICENO"],
+    .comSearchItem input[id="invoiceNo"] {
+        background-image: url('../Images/invoice.png');
+        background-size: 18px 18px;
+        background-position: 8px 10px;
+        background-repeat: no-repeat;
+    }
+
+    .comSearchItem input[type="checkbox"] {
+        width: auto !important;
+    }
+
+a.close-filter {
+    position: absolute;
+    top: 0;
+    right: 15px;
+    font-size: 20px;
+    width: auto !important;
+    color: #2a272759;
+    border: 0 !important;
+}
+
+:focus-visible {
+    outline: 0;
+}
+
+
+.Avl-bal input[type="image"] {
+    height: 14px;
+    margin-top: 2px;
+    margin-left: 5px;
+}
+
+.input-sepration {
+    position: relative;
+    clear: both;
+}
+
+.comSearchItem .form-control {
+    color: #2a2727;
+    background-color: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid #afafaf !important;
+}
+
+    .comSearchItem .form-control::-webkit-input-placeholder {
+        color: #2a2727;
+        opacity: 1
+    }
+/*.comSearchItem .btn:hover {
+    background-color: var(--main-color);
+}*/

@@ -1,0 +1,201 @@
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { authService } from '../../services/authService';
+import { Funnel, X } from 'lucide-react';
+import Pagination from '../../components/Pagination';
+import DatePicker from 'react-datepicker';
+import { format } from 'date-fns';
+import 'react-datepicker/dist/react-datepicker.css';
+
+const ROILevelIncome = () => {
+    const { currentUser } = useAuth();
+    const [listData, setListData] = useState([]);
+    const [showFilter, setShowFilter] = useState(false);
+    const [filters, setFilters] = useState({
+        fromDate: '',
+        toDate: '',
+        searchField: '',
+        searchValue: ''
+    });
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalRecords, setTotalRecords] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
+
+    const handleToggle = () => setShowFilter(!showFilter);
+
+    const fetchBonusStatement = async (TMDID, filterParams = {}, page = 1, maxRows = 10) => {
+        try {
+            const payload = {
+                TMDID,
+                ...filterParams,
+                startRowIndex: page,
+                maxRows
+            };
+
+            const result = await authService.GetRoiLevelIncome(payload);
+
+            if (result.status && result.DataList?.length > 0) {
+                setListData(result.DataList);
+                setTotalRecords(result.TotalCount || 0);
+            } else {
+                setListData([]);
+                setTotalRecords(0);
+            }
+            setShowFilter(false);
+        } catch (error) {
+            console.error('Bonus Statement error:', error);
+            setListData([]);
+            setTotalRecords(0);
+        }
+    };
+
+    useEffect(() => {
+        if (currentUser?.TMDID) {
+            fetchBonusStatement(currentUser.TMDID, {}, currentPage, pageSize);
+        }
+    }, [currentUser, currentPage, pageSize]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFilters({ ...filters, [name]: value });
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setCurrentPage(1);
+        const formattedFilters = {
+            ...filters,
+            fromDate: filters.fromDate ? format(filters.fromDate, 'MM-dd-yyyy') : '',
+            toDate: filters.toDate ? format(filters.toDate, 'MM-dd-yyyy') : ''
+        };
+        if (currentUser?.TMDID) {
+            fetchBonusStatement(currentUser.TMDID, formattedFilters, 1, pageSize);
+        }
+    };
+
+    const handleReset = () => {
+        const reset = {
+            fromDate: '',
+            toDate: '',
+            searchField: '',
+            searchValue: ''
+        };
+        setFilters(reset);
+        setCurrentPage(1);
+        setShowFilter(false);
+        if (currentUser?.TMDID) {
+            fetchBonusStatement(currentUser.TMDID, reset, 1, pageSize);
+        }
+    };
+
+    return (
+        <>
+            <form onSubmit={handleSubmit}>
+                <div className={`comSearchItem ${showFilter ? 'show' : ''}`}>
+                    <a href="javascript:void(0)" onClick={handleToggle} className="close-filter">
+                        <X />
+                    </a>
+                    <div>
+                        <DatePicker
+                            selected={filters.fromDate}
+                            onChange={(date) => setFilters({ ...filters, fromDate: date })}
+                            dateFormat="dd-MM-yyyy"
+                            showYearDropdown
+                            scrollableYearDropdown
+                            placeholderText="From Date"
+                            className="form-control"
+                        />
+                    </div>
+                    <div>
+                        <DatePicker
+                            selected={filters.toDate}
+                            onChange={(date) => setFilters({ ...filters, toDate: date })}
+                            dateFormat="dd-MM-yyyy"
+                            showYearDropdown
+                            scrollableYearDropdown
+                            placeholderText="To Date"
+                            className="form-control"
+                        />
+                    </div>
+                   <div>
+                        <select name="searchField" value={filters.searchField} onChange={handleChange} className="form-control">
+                            <option value="">Select Search Field</option>
+                            <option value="Level">Level</option>
+                            <option value="FromName">Name</option>
+                            <option value="FromUsername">Username</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input name="searchValue" placeholder='Enter Value' value={filters.searchValue} onChange={handleChange} className="form-control" />
+                    </div>
+                    <div className="col-md-1 d-flex gap-2">
+                        <button type="submit" className="btn btn-success w-100">Search</button>
+                        <button type="button" onClick={handleReset} className="btn btn-outline-warning w-100">Reset</button>
+                    </div>
+                </div>
+            </form>
+            <div className="page-header">
+                <div className="row align-items-center">
+                    <div className="col d-flex justify-content-between">
+                        <h2 className="page-title">ROI Level Income</h2>
+                        <button type="button" className="btn btn_theme" id="filterBtn" onClick={handleToggle}>
+                            Filter <Funnel size={15} />
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div className="dash_card">
+                <div className="dash_card_info">
+                    {listData.length === 0 ? (
+                        <p className="text-center text-muted">No records found.</p>
+                    ) : (
+                        <>
+                            <div className="table-responsive">
+                                <table className="table table-striped table-bordered align-middle">
+                                    <thead className="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Date</th>
+                                            <th>Username</th>
+                                            <th>Name</th>
+                                            <th>Level</th>
+                                            <th>Invested</th>
+                                            <th>Percentage</th>
+                                            <th>Earned</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {listData.map((item, index) => (
+                                            <tr key={index}>
+                                                <td>{item.RowNumber}</td>
+                                                <td>{item.DATE}</td>
+                                                <td>{item.FROMID}</td>
+                                                <td>{item.FROMNAME}</td>
+                                                <td>{item.LEVEL}</td>
+                                                <td>${item.AMOUNT}</td>
+                                                <td>{item.INCOMEPERCENTAGE}%</td>
+                                                <td>${item.PAYABLE}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <Pagination
+                                currentPage={currentPage}
+                                totalRecords={totalRecords}
+                                pageSize={pageSize}
+                                onPageChange={setCurrentPage}
+                                onPageSizeChange={setPageSize}
+                            />
+                        </>
+                    )}
+
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default ROILevelIncome;
