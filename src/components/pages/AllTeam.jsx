@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { Funnel, X } from 'lucide-react';
 import Pagination from '../../components/Pagination';
 import DatePicker from 'react-datepicker';
+import { format } from 'date-fns';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const AllTeam = () => {
@@ -18,18 +19,28 @@ const AllTeam = () => {
         status: '',
         level: ''
     });
-
+    const [appliedFilters, setAppliedFilters] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalRecords, setTotalRecords] = useState(0);
     const [pageSize, setPageSize] = useState(10);
 
     const handleToggle = () => setShowFilter(!showFilter);
 
-    const fetchBonusStatement = async (TMDID, filterParams = {}, page = 1, maxRows = 10) => {
+    // useCallback for fetch function
+    const fetchTeamData = useCallback(async (page = currentPage, maxRows = pageSize) => {
         try {
+            if (!currentUser?.token) return;
+
+            // Format dates for API call
+            const formattedFilters = {
+                ...appliedFilters,
+                fromDate: appliedFilters.fromDate ? format(appliedFilters.fromDate, 'MM-dd-yyyy') : '',
+                toDate: appliedFilters.toDate ? format(appliedFilters.toDate, 'MM-dd-yyyy') : ''
+            };
+
             const payload = {
-                TMDID,
-                ...filterParams,
+                TMDID: currentUser.TMDID,
+                ...formattedFilters,
                 startRowIndex: page,
                 maxRows
             };
@@ -44,17 +55,16 @@ const AllTeam = () => {
                 setTotalRecords(0);
             }
         } catch (error) {
-            console.error('Bonus Statement error:', error);
+            console.error('All Team error:', error);
             setListData([]);
             setTotalRecords(0);
         }
-    };
+    }, [appliedFilters, currentUser, currentPage, pageSize]);
 
+    // useEffect to trigger fetch when dependencies change
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, {}, currentPage, pageSize);
-        }
-    }, [currentUser, currentPage, pageSize]);
+        fetchTeamData(currentPage, pageSize);
+    }, [currentPage, pageSize, fetchTeamData]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -64,10 +74,9 @@ const AllTeam = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         setCurrentPage(1);
+        setAppliedFilters(filters); // Store filters when search is clicked
         setShowFilter(false);
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, filters, 1, pageSize);
-        }
+        // fetchTeamData will be triggered by useEffect
     };
 
     const handleReset = () => {
@@ -81,10 +90,18 @@ const AllTeam = () => {
         };
         setShowFilter(false);
         setFilters(reset);
+        setAppliedFilters({}); // Clear applied filters
         setCurrentPage(1);
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, reset, 1, pageSize);
-        }
+        // fetchTeamData will be triggered by useEffect
+    };
+
+    // Date change handlers
+    const handleFromDateChange = (date) => {
+        setFilters({ ...filters, fromDate: date });
+    };
+
+    const handleToDateChange = (date) => {
+        setFilters({ ...filters, toDate: date });
     };
 
     return (

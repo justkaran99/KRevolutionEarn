@@ -14,18 +14,18 @@ const PackagePurchase = () => {
     const [tranCount, setTranCount] = useState(0);
     const [processing, setProcessing] = useState(false);
 
-    const fetchPackages = async (TMDID) => {
+    const fetchPackages = async () => {
         setLoading(true);
         try {
             const result = await authService.GetPackages();
             if (result.status && result.DataList?.length > 0) {
                 setPackages(result.DataList);
             }
-            const balance = await authService.Dashboard({ TMDID });
+            const balance = await authService.Dashboard();
             if (balance.status && balance.DashboardCards?.length > 0) {
                 setBalance(balance.WalletBalance[0].Ewallet || 0);
             }
-            const history = await authService.PurchaseHsitory({ TMDID });
+            const history = await authService.PurchaseHsitory();
             if (history.status && history.DataList?.length > 0) {
                 setTransactions(history.DataList || []);
                 setTranCount(history.DataList?.length)
@@ -38,8 +38,8 @@ const PackagePurchase = () => {
     };
 
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchPackages(currentUser.TMDID);
+        if (currentUser?.token) {
+            fetchPackages(currentUser.token);
         }
     }, [currentUser]);
 

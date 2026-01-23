@@ -18,19 +18,19 @@ const Deposit = () => {
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchData(currentUser.TMDID);
+        if (currentUser?.token) {
+            fetchData(currentUser.token);
         }
     }, [currentUser]);
 
-    const fetchData = async (TMDID) => {
+    const fetchData = async () => {
         setIsLoading(true)
         try {
-            const result = await authService.Dashboard({ TMDID });
+            const result = await authService.Dashboard();
             if (result.status && result.DashboardCards?.length > 0) {
                 setBalance(result.WalletBalance[0].Ewallet || 0);
             }
-            const history = await authService.DepositHsitory({ TMDID });
+            const history = await authService.DepositHsitory();
             if (history.status && history.DataList?.length > 0) {
                 setTransactions(history.DataList || []);
                 setTranCount(history.DataList.length)

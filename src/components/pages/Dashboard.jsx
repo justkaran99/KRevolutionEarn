@@ -5,7 +5,7 @@ import { CalendarDays, CircleDollarSign, CircleUser, ShieldUser, Users, BadgeDol
 import CircleCapping from '../CircleCapping';
 
 const Dashboard = () => {
-  const { currentUser } = useAuth();
+  const {currentUser} = useAuth();
   const [referLine, setReferLine] = useState("");
   const [dashboardData, setDashboardData] = useState(null);
   const [walletData, setWalletData] = useState({
@@ -31,14 +31,14 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    if (currentUser?.TMDID) {
-      fetchDashboard(currentUser.TMDID);
+    if (currentUser?.token) {
+      fetchDashboard();
     }
   }, [currentUser]);
 
-  const fetchDashboard = async (TMDID) => {
+  const fetchDashboard = async () => {
     try {
-      const result = await authService.Dashboard({ TMDID });
+      const result = await authService.Dashboard();
       if (result.status && result.DashboardCards?.length > 0) {
         setDashboardData(result.DashboardCards[0]);
         setWalletData(result.WalletBalance[0]);

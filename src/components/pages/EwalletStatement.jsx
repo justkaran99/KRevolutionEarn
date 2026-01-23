@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useAuth } from '../../context/AuthContext';
@@ -24,21 +24,22 @@ const EwalletStatement = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalRecords, setTotalRecords] = useState(0);
     const [pageSize, setPageSize] = useState(10);
+    const [appliedFilters, setAppliedFilters] = useState({});
+
 
     const handleToggle = () => {
         setShowFilter(!showFilter);
     };
 
-    const fetchEwallet = async (TMDID, filterParams = {}, page = 1, maxRows = 10) => {
+    const fetchEwallet = useCallback(async (page = 1, maxRows = 10) => {
         try {
-            const userData = {
-                TMDID,
-                ...filterParams,
+            const filterParams = {
+                ...appliedFilters,
                 startRowIndex: page,
                 maxRows: maxRows
             };
 
-            const result = await authService.EwalletStatement(userData);
+            const result = await authService.EwalletStatement(filterParams);
 
             if (result.status && result.DataList?.length > 0) {
                 setEwalletData(result.DataList);
@@ -53,13 +54,13 @@ const EwalletStatement = () => {
             setEwalletData([]);
             setTotalRecords(0);
         }
-    };
+    }, [appliedFilters, currentUser]);
 
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchEwallet(currentUser.TMDID, {}, currentPage, pageSize);
+        if (currentUser?.token) {
+            fetchEwallet(currentPage, pageSize);
         }
-    }, [currentUser, currentPage, pageSize]);
+    }, [currentUser, currentPage, pageSize, fetchEwallet]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -73,9 +74,10 @@ const EwalletStatement = () => {
             fromDate: filters.fromDate ? format(filters.fromDate, 'MM-dd-yyyy') : '',
             toDate: filters.toDate ? format(filters.toDate, 'MM-dd-yyyy') : ''
         };
-        if (currentUser?.TMDID) {
+        if (currentUser?.token) {
             setCurrentPage(1);
-            fetchEwallet(currentUser.TMDID, formattedFilters, 1, pageSize);
+            setAppliedFilters(formattedFilters);
+            fetchEwallet(formattedFilters, pageSize);
         }
     };
     const handleReset = () => {
@@ -88,10 +90,11 @@ const EwalletStatement = () => {
             searchValue: ''
         };
         setFilters(reset);
+        setAppliedFilters({});
         setCurrentPage(1);
         setShowFilter(false)
-        if (currentUser?.TMDID) {
-            fetchEwallet(currentUser.TMDID, reset, 1, pageSize);
+        if (currentUser?.token) {
+            fetchEwallet(reset, 1, pageSize);
         }
     };
 

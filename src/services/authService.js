@@ -52,9 +52,9 @@ export const authService = {
       throw error.response?.data || error;
     }
   },
-  async Dashboard(userData) {
+  async Dashboard() {
     try {
-      const response = await api.get(`/dashboard?TMDID=${userData.TMDID}`);
+      const response = await api.get(`/dashboard`);
       return response.data;
     } catch (error) {
       throw error.response?.data || error;
@@ -85,9 +85,9 @@ export const authService = {
       throw error.response?.data || error;
     }
   },
-  async DepositHsitory(userData) {
+  async DepositHsitory() {
     try {
-      const response = await api.get(`/deposit-history?TMDID=${userData.TMDID}`);
+      const response = await api.get(`/deposit-history`);
       return response.data;
     } catch (error) {
       throw error.response?.data || error;
@@ -120,17 +120,17 @@ export const authService = {
       throw error.response || error;
     }
   },
-  async PurchasePackages(userData) {
+  async PurchasePackages() {
     try {
-      const response = await api.post(`/purchase-package`, userData);
+      const response = await api.post(`/purchase-package`);
       return response.data;
     } catch (error) {
       throw error.response || error;
     }
   },
-  async PurchaseHsitory(userData) {
+  async PurchaseHsitory() {
     try {
-      const response = await api.get(`/purchase-history?TMDID=${userData.TMDID}`);
+      const response = await api.get(`/purchase-history`);
       return response.data;
     } catch (error) {
       throw error.response?.data || error;

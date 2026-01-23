@@ -14,11 +14,9 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
   const token = localStorage.getItem('token');
-  const TMDID = localStorage.getItem('TMDID');
 
   if (token) {
     setCurrentUser({
-      TMDID,
       token
     });
   }
@@ -30,16 +28,14 @@ export const AuthProvider = ({ children }) => {
       const loginResult = await authService.login(loginData.email, loginData.password);
       if (loginResult.status === true) {
         const loginParts = loginResult.data.split("^");
-        const TMDID = loginParts[1];
+        //const TMDID = loginParts[1];
         const tokenResult = await authService.getToken(loginData.email, loginData.password, 1);
 
         if (tokenResult.status === true && tokenResult.data) {
           const userData = {
-            TMDID: TMDID,
             token: tokenResult.data
           };
           localStorage.setItem('token', tokenResult.data);
-          localStorage.setItem('TMDID', TMDID);
           setCurrentUser(userData);
           toast.success('Login successful');
           return { success: true, message: 'Login successful' };
@@ -72,7 +68,7 @@ export const AuthProvider = ({ children }) => {
   
   const logout = () => {
     localStorage.removeItem('token');
-    localStorage.removeItem('TMDID');
+    //localStorage.removeItem('TMDID');
     setCurrentUser(null);
   };
 

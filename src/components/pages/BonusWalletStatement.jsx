@@ -22,10 +22,9 @@ const BonusStatement = () => {
 
     const handleToggle = () => setShowFilter(!showFilter);
 
-    const fetchBonusStatement = async (TMDID, filterParams = {}, page = 1, maxRows = 10) => {
+    const fetchBonusStatement = async (filterParams = {}, page = 1, maxRows = 10) => {
         try {
             const payload = {
-                TMDID,
                 ...filterParams,
                 startRowIndex: page,
                 maxRows
@@ -48,8 +47,8 @@ const BonusStatement = () => {
     };
 
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, {}, currentPage, pageSize);
+        if (currentUser?.token) {
+            fetchBonusStatement({}, currentPage, pageSize);
         }
     }, [currentUser, currentPage, pageSize]);
 
@@ -66,8 +65,8 @@ const BonusStatement = () => {
             fromDate: filters.fromDate ? format(filters.fromDate, 'MM-dd-yyyy') : '',
             toDate: filters.toDate ? format(filters.toDate, 'MM-dd-yyyy') : ''
         };
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, formattedFilters, 1, pageSize);
+        if (currentUser?.token) {
+            fetchBonusStatement(formattedFilters, 1, pageSize);
         }
     };
 
@@ -79,8 +78,8 @@ const BonusStatement = () => {
         };
         setFilters(reset);
         setCurrentPage(1);
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, reset, 1, pageSize);
+        if (currentUser?.token) {
+            fetchBonusStatement( reset, 1, pageSize);
         }
     };
 

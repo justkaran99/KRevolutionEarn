@@ -30,14 +30,14 @@ const Profile = () => {
   }, [profile]);
 
   useEffect(() => {
-    if (currentUser?.TMDID) {
-      fetchData(currentUser.TMDID);
+    if (currentUser?.token) {
+      fetchData();
     }
   }, [currentUser]);
 
-  const fetchData = async (TMDID) => {
+  const fetchData = async () => {
     try {
-      const result = await authService.Dashboard({ TMDID });
+      const result = await authService.Dashboard();
       if (result.status && result.DashboardCards?.length > 0) {
         setProfile(result.ProfileDetail[0]);
       }

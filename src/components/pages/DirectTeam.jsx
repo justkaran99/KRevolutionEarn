@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { Funnel, X, Download } from 'lucide-react';
@@ -7,7 +7,6 @@ import DatePicker from 'react-datepicker';
 import { format } from 'date-fns';
 import 'react-datepicker/dist/react-datepicker.css';
 import * as XLSX from 'xlsx';
-
 
 const DirectTeam = () => {
     const { currentUser } = useAuth();
@@ -20,21 +19,30 @@ const DirectTeam = () => {
         searchValue: '',
         status: ''
     });
-
+    const [appliedFilters, setAppliedFilters] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalRecords, setTotalRecords] = useState(0);
     const [pageSize, setPageSize] = useState(10);
 
     const handleToggle = () => setShowFilter(!showFilter);
 
-    const fetchBonusStatement = async (TMDID, filterParams = {}, page = 1, maxRows = 10) => {
+    const fetchBonusStatement = useCallback(async (page = currentPage, maxRows = pageSize) => {
         try {
+            if (!currentUser?.token) return;
+
+            const formattedFilters = {
+                ...appliedFilters,
+                fromDate: appliedFilters.fromDate ? format(appliedFilters.fromDate, 'MM-dd-yyyy') : '',
+                toDate: appliedFilters.toDate ? format(appliedFilters.toDate, 'MM-dd-yyyy') : ''
+            };
+
             const payload = {
-                TMDID,
-                ...filterParams,
+                TMDID: currentUser.TMDID,
+                ...formattedFilters,
                 startRowIndex: page,
                 maxRows
             };
+
             const result = await authService.DirectTeam(payload);
 
             if (result.status && result.DataList?.length > 0) {
@@ -46,17 +54,15 @@ const DirectTeam = () => {
             }
             setShowFilter(false);
         } catch (error) {
-            console.error('Bonus Statement error:', error);
+            console.error('Direct Team error:', error);
             setListData([]);
             setTotalRecords(0);
         }
-    };
+    }, [appliedFilters, currentUser, currentPage, pageSize]);
 
     useEffect(() => {
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, {}, currentPage, pageSize);
-        }
-    }, [currentUser, currentPage, pageSize]);
+        fetchBonusStatement(currentPage, pageSize);
+    }, [currentPage, pageSize, fetchBonusStatement]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -66,14 +72,7 @@ const DirectTeam = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         setCurrentPage(1);
-        const formattedFilters = {
-            ...filters,
-            fromDate: filters.fromDate ? format(filters.fromDate, 'MM-dd-yyyy') : '',
-            toDate: filters.toDate ? format(filters.toDate, 'MM-dd-yyyy') : ''
-        };
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, formattedFilters, 1, pageSize);
-        }
+        setAppliedFilters(filters); 
     };
 
     const handleReset = () => {
@@ -86,64 +85,81 @@ const DirectTeam = () => {
         };
         setShowFilter(false);
         setFilters(reset);
+        setAppliedFilters({}); 
         setCurrentPage(1);
-        if (currentUser?.TMDID) {
-            fetchBonusStatement(currentUser.TMDID, reset, 1, pageSize);
+    };
+
+    const handleExportToExcel = async () => {
+        try {
+            const formattedFilters = {
+                ...appliedFilters,
+                fromDate: appliedFilters.fromDate ? format(appliedFilters.fromDate, 'MM-dd-yyyy') : '',
+                toDate: appliedFilters.toDate ? format(appliedFilters.toDate, 'MM-dd-yyyy') : ''
+            };
+
+            const payload = {
+                TMDID: currentUser.TMDID,
+                ...formattedFilters,
+                startRowIndex: 1,
+                maxRows: 99999
+            };
+
+            const result = await authService.DirectTeam(payload);
+
+            if (!result.status || !result.DataList?.length) {
+                alert('No data to export');
+                return;
+            }
+
+            const exportData = result.DataList.map((item) => ({
+                '#': item.RowNumber,
+                'Date': new Date(item.Date).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                }),
+                'Username': item.Username,
+                'Name': item.Name,
+                'Mobile': item.PersonalMoile,
+                'Email': item.PersonaEmailId,
+                'Status': item.PackageStatus === 1 ? 'Active' : 'Inactive',
+                'Invested': `$${item.Business}`
+            }));
+
+            // Create worksheet
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+            // Auto-fit column widths
+            const objectMaxLength = [];
+            const keys = Object.keys(exportData[0]);
+
+            exportData.forEach(obj => {
+                keys.forEach((key, i) => {
+                    const cellValue = obj[key] ? obj[key].toString() : '';
+                    objectMaxLength[i] = Math.max(objectMaxLength[i] || 10, cellValue.length + 2);
+                });
+            });
+
+            worksheet['!cols'] = objectMaxLength.map(wch => ({ wch }));
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Direct Team');
+
+            const fileName = `Direct_Team_${format(new Date(), 'dd-MM-yyyy_HH-mm-ss')}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('Failed to export data');
         }
     };
-    const handleExportToExcel = async () => {
-        const payload = {
-            TMDID: currentUser.TMDID,
-            ...filters,
-            startRowIndex: 1,
-            maxRows: 99999
-        };
-        const result = await authService.DirectTeam(payload);
 
-        if (!result.status || !result.DataList?.length) {
-            alert('No data to export');
-            return;
-        }
+    // Date change handlers
+    const handleFromDateChange = (date) => {
+        setFilters({ ...filters, fromDate: date });
+    };
 
-        const exportData = result.DataList.map((item, index) => ({
-            '#': item.RowNumber,
-            'Date': new Date(item.Date).toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            }),
-            'Username': item.Username,
-            'Name': item.Name,
-            'Mobile': item.PersonalMoile,
-            'Email': item.PersonaEmailId,
-            'Status': item.PackageStatus === 1 ? 'Active' : 'Inactive',
-            'Invested': `$${item.Business}`
-        }));
-
-        // Create worksheet
-        const worksheet = XLSX.utils.json_to_sheet(exportData);
-
-        // Auto-fit column widths based on content
-        const objectMaxLength = [];
-        const keys = Object.keys(exportData[0]);
-
-        exportData.forEach(obj => {
-            keys.forEach((key, i) => {
-                const cellValue = obj[key] ? obj[key].toString() : '';
-                objectMaxLength[i] = Math.max(objectMaxLength[i] || 10, cellValue.length + 2);
-            });
-        });
-
-        worksheet['!cols'] = objectMaxLength.map(wch => ({ wch }));
-
-
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'Direct Team');
-
-        const fileName = `Direct_Team_${format(new Date(), 'dd-MM-yyyy_HH-mm-ss')}.xlsx`;
-
-        // Export file
-        XLSX.writeFile(workbook, fileName);
+    const handleToDateChange = (date) => {
+        setFilters({ ...filters, toDate: date });
     };
 
     return (

@@ -11,14 +11,14 @@ const Header = () => {
       JoiningDate: "", DateOfActivation: "", Investment: 0
     });
     useEffect(() => {
-        if (currentUser?.TMDID) {
-          fetchDashboard(currentUser.TMDID);
+        if (currentUser?.token) {
+          fetchDashboard();
         }
       }, [currentUser]);
     
-      const fetchDashboard = async (TMDID) => {
+      const fetchDashboard = async () => {
         try {
-          const result = await authService.Dashboard({ TMDID });
+          const result = await authService.Dashboard();
           if (result.status && result.DashboardCards?.length > 0) {
             setProfile(result.ProfileDetail[0]);
           }

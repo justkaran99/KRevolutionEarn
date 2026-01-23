@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
@@ -9,10 +9,13 @@ const Login = () => {
     email: '',
     password: '',
   });
-  
+
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
+  useEffect(() => {
+    localStorage.removeItem('token');
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -29,7 +32,7 @@ const Login = () => {
       await login(formData);
       navigate('/dashboard');
     } catch (err) {
-      
+
     } finally {
       setLoading(false);
     }
@@ -54,7 +57,7 @@ const Login = () => {
                           placeholder="Email Address" required
                           onChange={handleChange}
                           value={formData.email} />
-                          <Mail className='form-icon' />
+                        <Mail className='form-icon' />
                       </div>
                     </div>
                     <div className="form-group clearfix">
@@ -64,7 +67,7 @@ const Login = () => {
                           placeholder="Password" required
                           onChange={handleChange}
                           value={formData.password} />
-                          <LockKeyhole className='form-icon' />
+                        <LockKeyhole className='form-icon' />
                       </div>
                     </div>
                     <div className="checkbox form-group clearfix">

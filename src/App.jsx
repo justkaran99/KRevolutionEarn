@@ -25,7 +25,7 @@ import DirectTeam from './components/pages/DirectTeam';
 import AllTeam from './components/pages/AllTeam';
 import DirectIncome from './components/pages/DirectIncome';
 import ROILevelIncome from './components/pages/ROILevelIncome';
-// import FunZone from './components/pages/FunZone';
+import FunZone from './components/pages/FunZone';
 
 
 
@@ -51,6 +51,7 @@ function App() {
             >
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/fun-zone" element={<FunZone />} />
               <Route path="/ewallet-statement" element={<EwalletStatement />} />
               <Route path="/deposit" element={<Deposit />} />
               <Route path="/package-purchase" element={<PackagePurchase />} />
